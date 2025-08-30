@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ứng Dụng Chấm Công</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .current-time {
+            font-size: 18px;
+            font-weight: 300;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .nav-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .checkin-section {
+            text-align: center;
+        }
+
+        .date-display {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .checkin-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .checkin-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .checkin-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .checkin-btn.afternoon {
+            background: linear-gradient(45deg, #FF9800, #F57C00);
+        }
+
+        .checkin-btn.fullday {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+        }
+
+        .checkin-btn.makeup {
+            background: linear-gradient(45deg, #9C27B0, #7B1FA2);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-date {
+            font-weight: bold;
+        }
+
+        .history-type {
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            color: white;
+        }
+
+        .morning { background: #4CAF50; }
+        .afternoon { background: #FF9800; }
+        .fullday { background: #2196F3; }
+        .makeup { background: #9C27B0; }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .salary-section {
+            margin-top: 20px;
+        }
+
+        .salary-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .export-btn, .reset-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .export-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 50% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 300px;
+            transform: translateY(-50%);
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-confirm {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+        }
+
+        .makeup-section {
+            margin-top: 20px;
+        }
+
+        .makeup-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .date-picker {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .makeup-highlight {
+            background: #fff3cd !important;
+            border-left: 4px solid #ffc107;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 1001;
+            font-weight: 500;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .toast.success {
+            background: #4CAF50;
+        }
+
+        .toast.warning {
+            background: #ff9800;
+        }
+
+        .toast.error {
+            background: #f44336;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(-50%) translateY(-100%);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .nav-buttons {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .nav-btn {
+                flex: 1;
+                min-width: calc(50% - 5px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📅 Chấm Công</h1>
+            <div class="current-time" id="currentTime"></div>
+        </div>
+
+        <div class="card">
+            <div class="nav-buttons">
+                <div class="nav-btn active" onclick="showSection('checkin')">
+                    🕐 Chấm Công
+                </div>
+                <div class="nav-btn" onclick="showSection('makeup')">
+                    ➕ Chấm Bù
+                </div>
+                <div class="nav-btn" onclick="showSection('stats')">
+                    📊 Thống Kê
+                </div>
+                <div class="nav-btn" onclick="showSection('salary')">
+                    💰 Lương
+                </div>
+            </div>
+
+            <!-- Chấm Công Section -->
+            <div id="checkin" class="section active">
+                <div class="checkin-section">
+                    <div class="date-display" id="dateDisplay"></div>
+                    <div class="checkin-buttons">
+                        <button class="checkin-btn" onclick="checkIn('morning')">
+                            🌅 Chấm Công Sáng
+                        </button>
+                        <button class="checkin-btn afternoon" onclick="checkIn('afternoon')">
+                            🌆 Chấm Công Chiều
+                        </button>
+                        <button class="checkin-btn fullday" onclick="checkIn('fullday')">
+                            📅 Chấm Công Cả Ngày
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chấm Bù Section -->
+            <div id="makeup" class="section">
+                <div class="makeup-section">
+                    <h3>📋 Chấm Công Bù</h3>
+                    <div class="makeup-form">
+                        <input type="date" id="makeupDate" class="date-picker">
+                        <select id="makeupType" class="date-picker">
+                            <option value="morning">Buổi Sáng</option>
+                            <option value="afternoon">Buổi Chiều</option>
+                            <option value="fullday">Cả Ngày</option>
+                        </select>
+                        <button class="checkin-btn makeup" onclick="makeupCheckIn()">
+                            ➕ Thêm Chấm Bù
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thống Kê Section -->
+            <div id="stats" class="section">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalMorning">0</div>
+                        <div class="stat-label">Buổi Sáng</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalAfternoon">0</div>
+                        <div class="stat-label">Buổi Chiều</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalFullday">0</div>
+                        <div class="stat-label">Cả Ngày</div>
+                    </div>
+                </div>
+                
+                <h3>📋 Lịch Sử Chấm Công</h3>
+                <div style="margin-bottom: 15px;">
+                    <input type="date" id="filterDate" class="date-picker" placeholder="Chọn ngày để lọc">
+                    <button onclick="filterByDate()" style="padding: 10px 15px; background: #667eea; color: white; border: none; border-radius: 5px; margin-left: 10px; cursor: pointer;">🔍 Lọc</button>
+                    <button onclick="clearFilter()" style="padding: 10px 15px; background: #6c757d; color: white; border: none; border-radius: 5px; margin-left: 5px; cursor: pointer;">❌ Xóa Lọc</button>
+                </div>
+                <div id="historyList"></div>
+            </div>
+
+            <!-- Tính Lương Section -->
+            <div id="salary" class="section">
+                <div class="salary-section">
+                    <h3>💰 Tính Lương</h3>
+                    <input type="number" id="salaryPerSession" class="salary-input" placeholder="Lương mỗi buổi (VNĐ)" value="250000">
+                    <div class="stat-item" style="margin-bottom: 15px;">
+                        <div class="stat-number" id="totalSalary">0</div>
+                        <div class="stat-label">Tổng Lương (VNĐ)</div>
+                    </div>
+                    <button class="export-btn" onclick="exportToWord()">
+                        📄 Xuất File Word
+                    </button>
+                    <button class="reset-btn" onclick="showResetModal()">
+                        🗑️ Reset Dữ Liệu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Password Modal -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Xác Nhận Mật Khẩu</h3>
+            <p id="modalMessage">Nhập mật khẩu để tiếp tục:</p>
+            <input type="password" id="passwordInput" placeholder="Mật khẩu">
+            <div class="modal-buttons">
+                <button class="modal-btn btn-cancel" onclick="closeModal()">Hủy</button>
+                <button class="modal-btn btn-confirm" onclick="confirmAction()">Xác Nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let attendanceData = [];
+        let pendingAction = null;
+        let pendingDate = null;
+
+        // Hiển thị toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+            
+            // Ẩn sau 3 giây
+            setTimeout(() => {
+                toast.style.animation = 'slideUp 0.3s ease';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                    toast.style.animation = 'slideDown 0.3s ease';
+                }, 300);
+            }, 3000);
+            
+            // Backup với alert để đảm bảo
+            setTimeout(() => alert(message), 100);
+        }
+
+        // Khởi tạo ứng dụng
+        function init() {
+            updateCurrentTime();
+            updateDateDisplay();
+            loadData();
+            updateStats();
+            updateHistory();
+            updateSalary();
+            setInterval(updateCurrentTime, 1000);
+        }
+
+        // Cập nhật thời gian hiện tại
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('vi-VN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+
+        // Cập nhật hiển thị ngày
+        function updateDateDisplay() {
+            const today = new Date();
+            const dateString = today.toLocaleDateString('vi-VN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            document.getElementById('dateDisplay').textContent = `Hôm nay: ${dateString}`;
+        }
+
+        // Chuyển đổi section
+        function showSection(sectionName) {
+            // Ẩn tất cả sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Bỏ active từ tất cả nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Hiển thị section được chọn
+            document.getElementById(sectionName).classList.add('active');
+            
+            // Thêm active cho nav button tương ứng
+            event.target.classList.add('active');
+            
+            // Cập nhật dữ liệu khi chuyển section
+            if (sectionName === 'stats') {
+                updateStats();
+                updateHistory();
+            } else if (sectionName === 'salary') {
+                updateSalary();
+            }
+        }
+
+        // Chấm công
+        function checkIn(type) {
+            const today = new Date().toISOString().split('T')[0];
+            const time = new Date().toLocaleTimeString('vi-VN');
+            
+            // Kiểm tra đã chấm công hôm nay chưa
+            const existingRecord = attendanceData.find(record => record.date === today);
+            if (existingRecord) {
+                showToast('⚠️ Bạn đã chấm công hôm nay rồi!', 'warning');
+                return;
+            }
+
+            const record = {
+                date: today,
+                time: time,
+                type: type,
+                isMakeup: false
+            };
+
+            attendanceData.push(record);
+            saveData();
+            updateStats();
+            
+            const typeText = {
+                'morning': 'buổi sáng',
+                'afternoon': 'buổi chiều', 
+                'fullday': 'cả ngày'
+            }[type];
+            
+            showToast(`✅ Chấm công ${typeText} thành công!`, 'success');
+        }
+
+        // Chấm công bù
+        function makeupCheckIn() {
+            const date = document.getElementById('makeupDate').value;
+            const type = document.getElementById('makeupType').value;
+            
+            if (!date) {
+                showToast('⚠️ Vui lòng chọn ngày cần chấm bù!', 'warning');
+                return;
+            }
+
+            // Kiểm tra đã chấm công ngày này chưa
+            const existingRecord = attendanceData.find(record => record.date === date);
+            if (existingRecord) {
+                showToast('⚠️ Ngày này đã được chấm công rồi!', 'warning');
+                return;
+            }
+
+            const record = {
+                date: date,
+                time: new Date().toLocaleTimeString('vi-VN'),
+                type: type,
+                isMakeup: true
+            };
+
+            attendanceData.push(record);
+            saveData();
+            updateStats();
+            
+            const typeText = {
+                'morning': 'buổi sáng',
+                'afternoon': 'buổi chiều',
+                'fullday': 'cả ngày'
+            }[type];
+            
+            showToast(`✅ Chấm bù ${typeText} thành công!`, 'success');
+            
+            // Reset form
+            document.getElementById('makeupDate').value = '';
+        }
+
+        // Cập nhật thống kê
+        function updateStats() {
+            let totalMorning = 0;
+            let totalAfternoon = 0;
+            let totalFullday = 0;
+
+            attendanceData.forEach(record => {
+                switch(record.type) {
+                    case 'morning':
+                        totalMorning++;
+                        break;
+                    case 'afternoon':
+                        totalAfternoon++;
+                        break;
+                    case 'fullday':
+                        totalFullday++;
+                        break;
+                }
+            });
+
+            document.getElementById('totalMorning').textContent = totalMorning;
+            document.getElementById('totalAfternoon').textContent = totalAfternoon;
+            document.getElementById('totalFullday').textContent = totalFullday;
+        }
+
+        // Lọc lịch sử theo ngày
+        function filterByDate() {
+            const filterDate = document.getElementById('filterDate').value;
+            if (!filterDate) {
+                showToast('⚠️ Vui lòng chọn ngày để lọc!', 'warning');
+                return;
+            }
+            updateHistory(filterDate);
+        }
+
+        // Xóa bộ lọc
+        function clearFilter() {
+            document.getElementById('filterDate').value = '';
+            updateHistory();
+        }
+
+        // Cập nhật lịch sử
+        function updateHistory(filterDate = null) {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+
+            let dataToShow = attendanceData;
+            
+            // Lọc theo ngày nếu có
+            if (filterDate) {
+                dataToShow = attendanceData.filter(record => record.date === filterDate);
+                if (dataToShow.length === 0) {
+                    historyList.innerHTML = '<div style="text-align: center; color: #666; padding: 20px;">Không có dữ liệu cho ngày đã chọn</div>';
+                    return;
+                }
+            }
+
+            // Sắp xếp theo ngày mới nhất
+            const sortedData = [...dataToShow].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sortedData.forEach(record => {
+                const historyItem = document.createElement('div');
+                historyItem.className = `history-item ${record.isMakeup ? 'makeup-highlight' : ''}`;
+                
+                const typeText = {
+                    'morning': 'Sáng',
+                    'afternoon': 'Chiều',
+                    'fullday': 'Cả Ngày'
+                }[record.type];
+
+                historyItem.innerHTML = `
+                    <div>
+                        <div class="history-date">${new Date(record.date).toLocaleDateString('vi-VN')}</div>
+                        <div style="font-size: 12px; color: #666;">${record.time} ${record.isMakeup ? '(*)' : ''}</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="history-type ${record.type}">${typeText}</span>
+                        <button class="delete-btn" onclick="deleteRecord('${record.date}')">🗑️</button>
+                    </div>
+                `;
+                
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        // Xóa bản ghi
+        function deleteRecord(date) {
+            pendingAction = 'delete';
+            pendingDate = date;
+            document.getElementById('modalTitle').textContent = 'Xóa Bản Ghi';
+            document.getElementById('modalMessage').textContent = 'Nhập mật khẩu để xóa bản ghi:';
+            document.getElementById('passwordModal').style.display = 'block';
+        }
+
+        // Hiển thị modal reset
+        function showResetModal() {
+            pendingAction = 'reset';
+            document.getElementById('modalTitle').textContent = 'Reset Dữ Liệu';
+            document.getElementById('modalMessage').textContent = 'Nhập mật khẩu để reset toàn bộ dữ liệu:';
+            document.getElementById('passwordModal').style.display = 'block';
+        }
+
+        // Đóng modal
+        function closeModal() {
+            document.getElementById('passwordModal').style.display = 'none';
+            document.getElementById('passwordInput').value = '';
+            pendingAction = null;
+            pendingDate = null;
+        }
+
+        // Xác nhận hành động
+        function confirmAction() {
+            const password = document.getElementById('passwordInput').value;
+            
+            if (password !== 'linh123') {
+                showToast('❌ Mật khẩu không đúng!', 'error');
+                return;
+            }
+
+            if (pendingAction === 'delete' && pendingDate) {
+                attendanceData = attendanceData.filter(record => record.date !== pendingDate);
+                saveData();
+                updateStats();
+                updateHistory();
+                showToast('✅ Xóa bản ghi thành công!', 'success');
+            } else if (pendingAction === 'reset') {
+                attendanceData = [];
+                saveData();
+                updateStats();
+                updateHistory();
+                updateSalary();
+                showToast('✅ Reset dữ liệu thành công!', 'success');
+            }
+
+            closeModal();
+        }
+
+        // Cập nhật tính lương
+        function updateSalary() {
+            const salaryPerSession = parseFloat(document.getElementById('salaryPerSession').value) || 0;
+            let totalSessions = 0;
+
+            attendanceData.forEach(record => {
+                if (record.type === 'fullday') {
+                    totalSessions += 2;
+                } else {
+                    totalSessions += 1;
+                }
+            });
+
+            const totalSalary = totalSessions * salaryPerSession;
+            document.getElementById('totalSalary').textContent = totalSalary.toLocaleString('vi-VN');
+        }
+
+        // Xuất file Word
+        function exportToWord() {
+            let content = `
+                                                 BẢNG CHẤM CÔNG CỦA ÔNG TƯ
+============================================================================
+Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}
+Tổng số ngày làm: ${document.getElementById('totalFullday').textContent}
+Tổng số buổi sáng làm: ${document.getElementById('totalMorning').textContent}
+Tổng số buổi chiều làm: ${document.getElementById('totalAfternoon').textContent}
+Tổng lương: ${document.getElementById('totalSalary').textContent} VNĐ
+
+                                                     CHI TIẾT CHẤM CÔNG:
+============================================================================
+
+`;
+
+            const sortedData = [...attendanceData].sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            sortedData.forEach(record => {
+                const typeText = {
+                    'morning': 'Buổi Sáng',
+                    'afternoon': 'Buổi Chiều',
+                    'fullday': 'Cả Ngày'
+                }[record.type];
+                
+                content += `${new Date(record.date).toLocaleDateString('vi-VN')} - ${typeText} - ${record.time}${record.isMakeup ? ' (^.^)' : ''}\n`;
+            });
+
+            // Tạo và tải file
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ChamCong_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('📄 Xuất file thành công!', 'success');
+        }
+
+        // Lưu dữ liệu
+        function saveData() {
+            window.attendanceStorage = attendanceData;
+        }
+
+        // Tải dữ liệu
+        function loadData() {
+            if (window.attendanceStorage) {
+                attendanceData = window.attendanceStorage;
+            }
+        }
+
+        // Event listener cho salary input
+        document.addEventListener('DOMContentLoaded', function() {
+            const salaryInput = document.getElementById('salaryPerSession');
+            if (salaryInput) {
+                salaryInput.addEventListener('input', updateSalary);
+            }
+        });
+
+        // Khởi tạo khi trang được tải
+        window.onload = init;
+
+        // Xử lý sự kiện nhấn Enter trong modal
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && document.getElementById('passwordModal').style.display === 'block') {
+                confirmAction();
+            }
+        });
+    </script>
+</body>
+</html>
